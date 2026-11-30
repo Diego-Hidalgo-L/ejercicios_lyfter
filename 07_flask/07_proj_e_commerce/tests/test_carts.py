@@ -167,10 +167,7 @@ def test_get_all_by_user_id_and_user_has_carts_returns_list_of_cart_dictionaries
         ]
         mock_session.scalars.assert_called_once()
         assert mock_get_products.call_count == 2
-        mock_get_products.assert_has_calls([
-            call(cart_a_id),
-            call(cart_b_id)
-        ])
+        mock_get_products.assert_has_calls([call(cart_a_id), call(cart_b_id)])
 
 
 def test_get_all_by_user_id_when_user_has_no_carts_returns_none():

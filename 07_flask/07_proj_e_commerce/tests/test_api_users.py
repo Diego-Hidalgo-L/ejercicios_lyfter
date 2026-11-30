@@ -2,7 +2,7 @@ from main import app
 from db import User
 
 from flask import jsonify
-from unittest.mock import patch
+from unittest.mock import patch, call
 from argon2.exceptions import VerifyMismatchError
 
 
@@ -54,9 +54,86 @@ def test_register_with_incomplete_credentials_returns_400():
 
         # Assert
         assert response.status_code == 400
-        assert response.get_json()["error_message"] == "Invalid credentials"
+        assert response.get_json()["error_message"] == "Missing required fields"
         mock_add_user.assert_not_called()
         mock_encode.assert_not_called()
+        mock_invalidate_cache.assert_not_called()
+
+
+def test_create_user_when_admins_creates_user_returns_201():
+    # Arrange
+    request_json = {"username": "user_123", "password": "123", "email": "user_123@gmail.com", "full_name": "User 123", "role": "User"}
+    mock_user = User(id=1, username="user_123", password="123", email="user_123@gmail.com", full_name="User 123", role="User")
+
+    with (
+        patch("main.validate_admin", return_value=True),
+        patch("main.User.add", return_value=mock_user) as mock_add_user,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        client = app.test_client()
+
+        # Act
+        response = client.post(
+            "/users",
+            headers={"Authorization": "Bearer fake_token"},
+            json=request_json
+        )
+
+        # Assert
+        assert response.status_code == 201
+        assert response.get_json() == {"id": 1, "username": "user_123", "role": "User"}
+        mock_add_user.assert_called_once()
+        mock_invalidate_cache.assert_called_once_with("users", "all")
+
+
+def test_create_user_when_admin_creates_another_admin_returns_201():
+    # Arrange
+    request_json = {"username": "user_123", "password": "123", "email": "user_123@gmail.com", "full_name": "User 123", "role": "Administrator"}
+    mock_user = User(id=1, username="user_123", password="123", email="user_123@gmail.com", full_name="User 123", role="Administrator")
+
+    with (
+        patch("main.validate_admin", return_value=True),
+        patch("main.User.add", return_value=mock_user) as mock_add_user,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        client = app.test_client()
+
+        # Act
+        response = client.post(
+            "/users",
+            headers={"Authorization": "Bearer fake_token"},
+            json=request_json
+        )
+
+        # Assert
+        assert response.status_code == 201
+        assert response.get_json() == {"id": 1, "username": "user_123", "role": "Administrator"}
+        mock_add_user.assert_called_once()
+        mock_invalidate_cache.assert_called_once_with("users", "all")
+
+
+def test_create_user_when_not_admin_tries_to_create_another_user_return_403():
+    # Arrange
+    with (
+        app.app_context(),
+        patch("main.validate_admin") as mock_validation,
+        patch("main.User.add") as mock_add_user,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        mock_validation.return_value = (jsonify(error_message="Cannot access page"), 403)
+
+        client = app.test_client()
+
+        # Act
+        response = client.post(
+            "/users",
+            headers={"Authorization": "Bearer fake_token"}
+        )
+
+        # Assert
+        assert response.status_code == 403
+        assert response.get_json()["error_message"] == "Cannot access page"
+        mock_add_user.assert_not_called()
         mock_invalidate_cache.assert_not_called()
 
 
@@ -375,6 +452,123 @@ def test_me_with_unauthorized_user_returns_403():
 
 # ------------------- PATCH TESTS start -------------------
 
+def test_update_user_role_successfully_returns_200():
+    # Arrange
+    user_id = 1
+    role = "Administrator"
+    request_json = {"role": role}
+    mock_user = User(id=user_id, username="user_123", password="123", email="user_123@gmail.com", full_name="User 123", role=role)
+
+    with (
+        patch("main.validate_admin", return_value=True),
+        patch("main.User.get_by_id", return_value=mock_user) as mock_get_user,
+        patch("main.User.update_role", return_value=True) as mock_update_role,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        client = app.test_client()
+        
+        # Act
+        response = client.patch(
+            f"/users/{user_id}/role",
+            headers={"Authorization": "Bearer fake_token"},
+            json=request_json
+        )
+
+        # Assert
+        assert response.status_code == 200
+        assert response.get_json()["message"] == f"User ID {user_id} role updated successfully"
+        mock_get_user.assert_called_once_with(str(user_id))
+        mock_update_role.assert_called_once_with(role)
+        assert mock_invalidate_cache.call_count == 2
+
+
+def test_update_user_role_with_normal_user_returns_403():
+    # Arrange
+    user_id = 1
+
+    with (
+        app.app_context(),
+        patch("main.validate_admin") as mock_validation,
+        patch("main.User.get_by_id") as mock_get_user,
+        patch("main.User.update_role") as mock_update_role,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        mock_validation.return_value = (jsonify(error_message="Cannot access page"), 403)
+
+        client = app.test_client()
+        
+        # Act
+        response = client.patch(
+            f"/users/{user_id}/role",
+            headers={"Authorization": "Bearer fake_token"}
+        )
+
+        # Assert
+        assert response.status_code == 403
+        assert response.get_json()["error_message"] == "Cannot access page"
+        mock_get_user.assert_not_called()
+        mock_update_role.assert_not_called()
+        mock_invalidate_cache.assert_not_called()
+
+
+def test_update_user_role_with_invalid_role_returns_400():
+    # Arrange
+    user_id = 1
+    request_json = {"role": "Other"}
+
+    with (
+        patch("main.validate_admin", return_value=True),
+        patch("main.User.get_by_id") as mock_get_user,
+        patch("main.User.update_role") as mock_update_role,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        client = app.test_client()
+        
+        # Act
+        response = client.patch(
+            f"/users/{user_id}/role",
+            headers={"Authorization": "Bearer fake_token"},
+            json=request_json
+        )
+
+        # Assert
+        assert response.status_code == 400
+        assert response.get_json()["error_message"] == "Invalid role"
+        mock_get_user.assert_not_called()
+        mock_update_role.assert_not_called()
+        mock_invalidate_cache.assert_not_called()
+
+
+def test_update_user_role_when_admin_modifies_last_admin_role_returns_409():
+    # Arrange
+    user_id = 1
+    role = "User"
+    request_json = {"role": "User"}
+    mock_user = User(id=user_id, username="user_123", password="123", email="user_123@gmail.com", full_name="User 123", role="Administrator")
+
+    with (
+        patch("main.validate_admin", return_value=True),
+        patch("main.User.get_by_id", return_value=mock_user) as mock_get_user,
+        patch("main.User.update_role", return_value="last_admin") as mock_update_role,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        client = app.test_client()
+        
+        # Act
+        response = client.patch(
+            f"/users/{user_id}/role",
+            headers={"Authorization": "Bearer fake_token"},
+            json=request_json
+        )
+
+        # Assert
+        assert response.status_code == 409
+        assert response.get_json()["error_message"] == "Cannot change the last administrator"
+        mock_get_user.assert_called_once_with(str(user_id))
+        mock_update_role.assert_called_once_with(role)
+        mock_invalidate_cache.assert_not_called()
+
+
 def test_update_user_successfully_returns_200():
     # Arrange
     user_id = "1"
@@ -542,5 +736,60 @@ def test_delete_user_with_not_profile_owner_returns_403():
         mock_get_user.assert_not_called()
         mock_delete_user.assert_not_called()
         mock_invalidate_cache.assert_not_called()
+
+
+def test_delete_user_as_last_admin_returns_409():
+    # Arrange
+    user_id = "1"
+    mock_user = User(id=user_id, username="user_123", password="fake_hashed_password", email="user_123@gmail.com", full_name="User 123", role="Administrator")
+
+    with (
+        patch("main.validate_owner_or_admin", return_value=(True, {"id": user_id})),
+        patch("main.User.get_by_id", return_value=mock_user) as mock_get_user,
+        patch("main.User.delete", return_value="last_admin") as mock_delete_user,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+
+        client = app.test_client()
+
+        # Act
+        response = client.delete(
+            f"/users/{user_id}",
+            headers={"Authorization": "Bearer fake_token"}
+        )
+
+        # Assert
+        assert response.status_code == 409
+        assert response.get_json()["error_message"] == "Cannot delete the last administrator"
+        mock_get_user.assert_called_once_with(user_id)
+        mock_delete_user.assert_called_once()
+        mock_invalidate_cache.assert_not_called()
+
+
+def test_delete_user_when_admin_deletes_not_last_admin_returns_200():
+    # Arrange
+    user_id = "1"
+    mock_user = User(id=user_id, username="user_123", password="fake_hashed_password", email="user_123@gmail.com", full_name="User 123", role="Administrator")
+
+    with (
+        patch("main.validate_owner_or_admin", return_value=(True, {"id": user_id})),
+        patch("main.User.get_by_id", return_value=mock_user) as mock_get_user,
+        patch("main.User.delete", return_value=True) as mock_delete_user,
+        patch("main.invalidate_cache") as mock_invalidate_cache
+    ):
+        client = app.test_client()
+
+        # Act
+        response = client.delete(
+            f"/users/{user_id}",
+            headers={"Authorization": "Bearer fake_token"}
+        )
+
+        # Assert
+        assert response.status_code == 200
+        assert response.get_json()["message"] == f"User ID {user_id} deleted successfully"
+        mock_get_user.assert_called_once_with(user_id)
+        mock_delete_user.assert_called_once()
+        mock_invalidate_cache.call_count == 2
 
 # ------------------- DELETE TESTS end -------------------

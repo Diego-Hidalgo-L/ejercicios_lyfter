@@ -21,7 +21,7 @@ def register():
         full_name = data.get('full_name')
 
         if username is None or password is None:
-            return jsonify(error_message="Invalid credentials"), 400
+            return jsonify(error_message="Missing required fields"), 400
         
         hashed_password = ioc.ph.hash(password)
         new_user = User(username=username, password=hashed_password, email=email, full_name=full_name, role='User')
@@ -50,6 +50,44 @@ def register():
         return jsonify(error_message=f"Error registering user: {error}"), 500
 
 
+@app.route("/users", methods=["POST"])
+def create_user():
+    try:
+        token = request.headers.get("Authorization")
+        validation = validate_admin(token)
+
+        if validation is not True:
+            return validation
+
+        data = request.get_json()
+
+        username = data.get("username")
+        password = data.get("password")
+        email = data.get("email")
+        full_name = data.get("full_name")
+        role = data.get("role")
+
+        if not all([username, password, email, full_name]):
+            return jsonify(error_message="Missing required fields"), 400
+
+        if role not in ("User", "Administrator"):
+            return jsonify(error_message="Invalid role"), 400
+
+        user = User(username=username, password=ioc.ph.hash(password), email=email, full_name=full_name, role=role)
+        new_user = user.add()
+
+        if new_user is False:
+            return jsonify(error_message="Error creating user"), 500
+
+        invalidate_cache("users", "all")
+
+        return jsonify(id=new_user.id, username=new_user.username, role=new_user.role), 201
+
+    except Exception as error:
+        print(error)
+        return jsonify(error_message="Error creating user"), 500
+
+
 @app.route("/login", methods=['POST'])
 def login():
     try:
@@ -58,7 +96,7 @@ def login():
         password = data.get('password')
 
         if username is None or password is None:
-            return jsonify(error_message="Invalid credentials"), 400
+            return jsonify(error_message="Missing required fields"), 400
         
         user = User.get_by_username(username)
 
@@ -193,6 +231,45 @@ def me(identifier):
         return jsonify(error_message=f"Error accessing user profile: {error}"), 500
 
 
+@app.route("/users/<identifier>/role", methods=["PATCH"])
+def update_user_role(identifier):
+    try:
+        token = request.headers.get("Authorization")
+        validation = validate_admin(token)
+
+        if validation is not True:
+            return validation
+
+        data = request.get_json()
+        role = data.get("role")
+
+        if role not in ("User", "Administrator"):
+            return jsonify(error_message="Invalid role"), 400
+
+        user = User.get_by_id(identifier)
+
+        if user is None:
+            return jsonify(error_message="User not found"), 404
+        elif user is False:
+            raise Exception("Error getting user")
+
+        update_result = user.update_role(role)
+
+        if update_result == "last_admin":
+            return jsonify(error_message="Cannot change the last administrator"), 409
+        elif update_result is not True:
+            return jsonify(error_message="Error updating role"), 500
+
+        invalidate_cache("users", "all")
+        invalidate_cache("me", identifier=identifier)
+
+        return jsonify(message=f"User ID {identifier} role updated successfully"), 200
+
+    except Exception as error:
+        print(error)
+        return jsonify(error_message="Error updating user role"), 500
+
+
 @app.route("/users/<identifier>", methods=["PATCH"])
 def update_user(identifier):
     try:
@@ -245,8 +322,10 @@ def delete_user(identifier):
         user_id = decoded['id']
         delete_result = user.delete()
 
-        if delete_result is False:
-            raise Exception
+        if delete_result == "last_admin":
+            return jsonify(error_message="Cannot delete the last administrator"), 409
+        elif delete_result is False:
+            raise Exception("Error deleting user")
 
         # CHECK AND INVALIDATE CACHE:
         invalidate_cache("me", item_id=identifier, identifier=identifier)
@@ -348,7 +427,7 @@ def get_my_billing_addresses(identifier):
 
         # ELIF NO CACHE:
         else:
-            billing_addresses = BillingAddress.get_all_by_user_id(decoded['id'])
+            billing_addresses = BillingAddress.get_all_by_user_id(identifier)
 
             if billing_addresses is None:
                 return jsonify(error_message="No billing addresses found"), 404
@@ -380,6 +459,8 @@ def update_billing_address(identifier, billing_id):
             return jsonify(error_message="No billing addresses found"), 404
         elif billing_address is False:
             raise Exception
+        elif billing_address.user_id != decoded['id']:
+            return jsonify(err0r_message="Cannot access page"), 403
 
         data = request.get_json()
         new_address = data.get('address')
@@ -414,6 +495,8 @@ def delete_billing_address(identifier, billing_id):
             return jsonify(error_message=f"Billing address ID {identifier} not found"), 404
         elif billing_address is False:
             raise Exception
+        elif billing_address.user_id != decoded['id']:
+            return jsonify(err0r_message="Cannot access page"), 403
 
         delete_result = billing_address.delete()
 
@@ -922,7 +1005,7 @@ def get_my_invoices(identifier):
 
         # ELIF NO CACHE:
         else:
-            invoices = Invoice.get_all_by_user_id(decoded['id'])
+            invoices = Invoice.get_all_by_user_id(identifier)
 
             if invoices is None:
                 return jsonify(error_message="No invoices found"), 404
@@ -1268,7 +1351,7 @@ def return_purchase(invoice_id):
         if validation is not True:
             return validation, decoded
 
-        result, status = Transaction().return_purchase(invoice_id, decoded['id'])
+        result, status = Transaction().return_purchase(invoice_id, invoice.user_id)
 
         if result is not True:
             return jsonify(error_message=result), status

@@ -194,7 +194,7 @@ def test_get_my_billing_addresses_for_user_with_addresses_returns_200():
         # Assert
         assert response.status_code == 200
         assert response.get_json() == my_billing_addresses
-        mock_get_billing.assert_called_once_with(user_id)
+        mock_get_billing.assert_called_once_with(str(user_id))
         mock_store_cache.assert_called_once()
 
 

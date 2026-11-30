@@ -31,7 +31,7 @@ def test_get_my_invoices_successfully_returns_200():
         # Assert
         assert response.status_code == 200
         assert response.get_json() == invoices
-        mock_get_invoices.assert_called_once_with(user_id)
+        mock_get_invoices.assert_called_once_with(str(user_id))
         mock_store_cache.assert_called_once()
 
 
@@ -56,7 +56,7 @@ def test_get_my_invoices_from_user_with_no_invoices_returns_404():
         # Assert
         assert response.status_code == 404
         assert response.get_json()["error_message"] == "No invoices found"
-        mock_get_invoices.assert_called_once_with(user_id)
+        mock_get_invoices.assert_called_once_with(str(user_id))
         mock_store_cache.assert_not_called()
 
 

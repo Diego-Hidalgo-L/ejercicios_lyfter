@@ -110,6 +110,32 @@ class User(Base):
                 print(f"Error getting user with username '{username}' from the database: {error}")
                 return False
 
+    def update_role(self, role):
+        with Session(engine) as session:
+            try:
+                # Bloquear las filas de administradores durante esta transacción.
+                stmt = (select(User).where(User.role == "Administrator").order_by(User.id).with_for_update())
+                admins = session.scalars(stmt).all()
+
+                user = session.get(User, self.id)
+
+                if user.role == "Administrator" and len(admins) <= 1:
+                    return "last_admin"
+
+                if user is None:
+                    return False
+
+                user.role = role
+
+                session.commit()
+                print(f"User ID {user.id}'s role updated successfully")
+                return True
+
+            except Exception as error:
+                session.rollback()
+                print(f"Error updating user role: {error}")
+                return False
+
     def update(self, username=None, password=None, full_name=None): # 'role' solo permitido para Administrator?
         with Session(engine) as session:
             try:
@@ -137,16 +163,26 @@ class User(Base):
     def delete(self):
         with Session(engine) as session:
             try:
+                # Bloquear las filas de administradores durante esta transacción.
+                stmt = (select(User).where(User.role == "Administrator").order_by(User.id).with_for_update())
+                admins = session.scalars(stmt).all()
+
                 user = session.get(User, self.id)
+
+                if user is None:
+                    return False
+
+                if user.role == "Administrator" and len(admins) <= 1:
+                    return "last_admin"
 
                 session.delete(user)
                 session.commit()
-                print(f"User ID {user.id} deleted successfully from the database")
+
                 return True
 
             except Exception as error:
                 session.rollback()
-                print(f"Error deleting user ID {self.id} from the database:", error)
+                print(f"Error deleting user: {error}")
                 return False
 
 

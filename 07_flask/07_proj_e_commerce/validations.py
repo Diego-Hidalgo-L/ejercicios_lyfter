@@ -68,7 +68,7 @@ def validate_admin(token):
 
 def validate_owner_or_admin(token, identifier):
     if token is None:
-        return False, (jsonify(error_message="Invalid token"), 401)
+        return (jsonify(error_message="Invalid token"), 401)
 
     # with token
     decoded = ioc.jwt_manager.decode(token)
