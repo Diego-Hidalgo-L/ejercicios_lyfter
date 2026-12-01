@@ -260,8 +260,8 @@ def update_user_role(identifier):
         elif update_result is not True:
             return jsonify(error_message="Error updating role"), 500
 
+        invalidate_cache("me", item_id=identifier, identifier=identifier)
         invalidate_cache("users", "all")
-        invalidate_cache("me", identifier=identifier)
 
         return jsonify(message=f"User ID {identifier} role updated successfully"), 200
 

@@ -594,7 +594,7 @@ def test_update_user_successfully_returns_200():
         assert response.get_json()["message"] == f"User ID {user_id} updated successfully"
         mock_get_user.assert_called_once_with(user_id)
         mock_update_user.assert_called_once_with(username="user_456", password=None)
-        mock_invalidate_cache.call_count == 2
+        assert mock_invalidate_cache.call_count == 2
 
 
 def test_update_user_with_inexistent_user_returns_404():
@@ -790,6 +790,6 @@ def test_delete_user_when_admin_deletes_not_last_admin_returns_200():
         assert response.get_json()["message"] == f"User ID {user_id} deleted successfully"
         mock_get_user.assert_called_once_with(user_id)
         mock_delete_user.assert_called_once()
-        mock_invalidate_cache.call_count == 2
+        assert mock_invalidate_cache.call_count == 2
 
 # ------------------- DELETE TESTS end -------------------
