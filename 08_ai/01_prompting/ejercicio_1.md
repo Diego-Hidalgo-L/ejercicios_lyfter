@@ -3,18 +3,19 @@
 # Modelo utilizado
 GPT-6.2 Sol
 
+
 # Prompt utilizado
-**Contexto (C)**
+## Contexto (C)
 
 La historia gira en torno a un desarrollador de software que decide abandonar su profesión para convertirse en granjero y descubre progresivamente su amor por la vida de campo, la naturaleza y la comunidad. En el corazón del relato se encuentra la amistad inesperada entre dos personas de generaciones y personalidades muy distintas.
 
-**Rol (R)**
+## Rol (R)
 
 Actúa como un escritor creativo especializado en cuentos cortos, tomando como referente literario a Jorge Luis Borges, con experiencia en la construcción de personajes, estructuras narrativas y relatos emocionalmente significativos con una pizca de existencialismo.
 
 Emplea recursos como el simbolismo, la introspección filosófica y la exploración de la memoria, el tiempo y el sentido de la existencia, sin perder la originalidad ni la identidad propia del relato.
 
-**Acción (A)**
+## Acción (A)
 
 Escribe un cuento corto y original que explore la transformación personal del protagonista, los desafíos de su transición profesional y su creciente conexión con la vida rural.
 
@@ -48,7 +49,7 @@ Desarrolla la historia teniendo en cuenta las siguientes instrucciones:
 
 - **Ambientación y autenticidad cultural:** incorpora detalles auténticos del entorno urbano y rural costarricense, sus paisajes, clima, costumbres y formas de relacionarse, sin recurrir a estereotipos ni descripciones turísticas superficiales. Profundiza en las dinámicas comunitarias, las formas de hospitalidad, las expresiones de afecto y las particularidades del humor costarricense. Procura que la autenticidad cultural se manifieste en el comportamiento de los personajes y en sus relaciones, no únicamente en referencias geográficas, gastronómicas o lingüísticas. Utiliza expresiones costarricenses cuando surjan naturalmente en los diálogos, sin abusar de ellas.
 
-## Tono y estilo narrativo
+**Tono y estilo narrativo**
 
 Utiliza un tono reflexivo, cálido e inspirador, sin adoptar la oscuridad o la angustia existencial que caracterizan algunos episodios de la vida de Tolstói. Equilibra la profundidad emocional y filosófica con momentos de humor, ternura e irreverencia. Emplea un lenguaje descriptivo, natural y evocador.
 
@@ -62,7 +63,7 @@ Opta por un desenlace emotivo y orgánico, en el que la transformación de Gabri
 
 Asegúrate de que la historia tenga una introducción, un desarrollo y una conclusión coherentes.
 
-**Formato (F)**
+## Formato (F)
 
 Entrega el cuento en español en dos formatos:
 
@@ -91,39 +92,39 @@ Una versión en prosa convencional, sin etiquetas XML, presentada de manera natu
 
 Ambas versiones deben contener exactamente el mismo cuento, sin omisiones ni modificaciones en el contenido narrativo, y presentarse por separado.
 
-**Test (T)**
+## Test (T)
 
 Antes de entregar la respuesta, verifica que se cumplan los siguientes criterios:
 
-## Criterios literarios y emocionales
+**Criterios literarios y emocionales**
 
-- **Calidad narrativa:** el cuento es atractivo, está bien escrito y es narrativamente coherente.
+- *Calidad narrativa:* el cuento es atractivo, está bien escrito y es narrativamente coherente.
 
-- **Originalidad literaria:** el relato posee una identidad propia, con personajes memorables, diálogos naturales, imágenes evocadoras y recursos narrativos distintivos. Evita los clichés, las metáforas desgastadas, los desenlaces previsibles y la reproducción de historias existentes. Las referencias a Borges y Tolstói sirven como inspiración, no como sustituto de la creatividad.
+- *Originalidad literaria:* el relato posee una identidad propia, con personajes memorables, diálogos naturales, imágenes evocadoras y recursos narrativos distintivos. Evita los clichés, las metáforas desgastadas, los desenlaces previsibles y la reproducción de historias existentes. Las referencias a Borges y Tolstói sirven como inspiración, no como sustituto de la creatividad.
 
-- **Construcción de personajes:** Gabriel y Elena tienen personalidades distintivas, complejas, humanas y reconocibles.
+- *Construcción de personajes:* Gabriel y Elena tienen personalidades distintivas, complejas, humanas y reconocibles.
 
-- **Dinámica interpersonal:** la amistad entre Gabriel y Elena constituye el corazón del relato. El contraste entre sus personalidades genera situaciones entretenidas y su creciente confianza mutua resulta natural y convincente.
+- *Dinámica interpersonal:* la amistad entre Gabriel y Elena constituye el corazón del relato. El contraste entre sus personalidades genera situaciones entretenidas y su creciente confianza mutua resulta natural y convincente.
 
-- **Diálogos y humor:** las conversaciones resultan naturales y espontáneas. Las bromas y la irreverencia de Elena aportan humanidad y ligereza al relato, sin convertirla en una caricatura ni restarle profundidad emocional.
+- *Diálogos y humor:* las conversaciones resultan naturales y espontáneas. Las bromas y la irreverencia de Elena aportan humanidad y ligereza al relato, sin convertirla en una caricatura ni restarle profundidad emocional.
 
-- **Transformación personal:** la evolución de Gabriel resulta gradual, creíble y emocionalmente significativa. Reconoce que los conflictos internos no desaparecen automáticamente al cambiar las circunstancias externas.
+- *Transformación personal:* la evolución de Gabriel resulta gradual, creíble y emocionalmente significativa. Reconoce que los conflictos internos no desaparecen automáticamente al cambiar las circunstancias externas.
 
-- **Profundidad existencial:** el relato plantea inquietudes significativas que trascienden el cambio profesional y exploran la identidad, el sentido de la existencia, el tiempo, la productividad, la soledad, la memoria y la pertenencia.
+- *Profundidad existencial:* el relato plantea inquietudes significativas que trascienden el cambio profesional y exploran la identidad, el sentido de la existencia, el tiempo, la productividad, la soledad, la memoria y la pertenencia.
 
-- **Sutileza narrativa:** la amistad entre Elena y Olivia sugiere una conexión transgeneracional significativa sin resultar demasiado explícita, conveniente o forzada.
+- *Sutileza narrativa:* la amistad entre Elena y Olivia sugiere una conexión transgeneracional significativa sin resultar demasiado explícita, conveniente o forzada.
 
-- **Coherencia temática:** tanto la naturaleza como la comunidad desempeñan un papel significativo en la transformación del protagonista.
+- *Coherencia temática:* tanto la naturaleza como la comunidad desempeñan un papel significativo en la transformación del protagonista.
 
-- **Conexión narrativa:** el recuerdo de Olivia, la cajita de fósforos y la experiencia de comer el primer tomate cultivado establecen una conexión orgánica, simbólica y emocionalmente significativa.
+- *Conexión narrativa:* el recuerdo de Olivia, la cajita de fósforos y la experiencia de comer el primer tomate cultivado establecen una conexión orgánica, simbólica y emocionalmente significativa.
 
-- **Autenticidad cultural:** Costa Rica se siente como parte integral de la identidad de la historia y sus personajes, en lugar de ser únicamente su escenario.
+- *Autenticidad cultural:* Costa Rica se siente como parte integral de la identidad de la historia y sus personajes, en lugar de ser únicamente su escenario.
 
-- **Equilibrio literario:** la profundidad existencial enriquece el cuento sin sacrificar el humor, la emoción, la fluidez narrativa ni la amistad entre los protagonistas.
+- *Equilibrio literario:* la profundidad existencial enriquece el cuento sin sacrificar el humor, la emoción, la fluidez narrativa ni la amistad entre los protagonistas.
 
-- **Impacto emocional:** la historia es capaz de despertar emociones en el lector, generar empatía con los personajes y dejar preguntas, imágenes o ideas que continúen resonando después de terminar la lectura.
+- *Impacto emocional:* la historia es capaz de despertar emociones en el lector, generar empatía con los personajes y dejar preguntas, imágenes o ideas que continúen resonando después de terminar la lectura.
 
-## Criterios técnicos
+**Criterios técnicos**
 
 - El XML es válido y está correctamente estructurado.
 - Existe un único elemento raíz `<story>`.
@@ -132,7 +133,7 @@ Antes de entregar la respuesta, verifica que se cumplan los siguientes criterios
 - Ambas versiones contienen exactamente el mismo contenido narrativo.
 - No se incluyen comentarios ni contenido ajeno al cuento dentro del XML.
 
-## Evaluación del lector
+**Evaluación del lector**
 
 Después de presentar el cuento en ambos formatos, incluye una evaluación interactiva, si el medio lo permite, para que el lector pueda calificar del 1 al 10 los siguientes aspectos:
 
@@ -153,7 +154,7 @@ Si el medio no permite una evaluación interactiva, presenta un formulario de ev
 
 Distingue entre los requisitos técnicos, que pueden verificarse objetivamente, y los criterios literarios y emocionales, cuya evaluación corresponde al lector.
 
-**El criterio principal de éxito será que el lector disfrute la historia, se encariñe con los personajes, se emocione, experimente algún sentimiento genuino y encuentre en ella algo memorable sobre lo cual reflexionar después de terminar de leerla.**
+*El criterio principal de éxito será que el lector disfrute la historia, se encariñe con los personajes, se emocione, experimente algún sentimiento genuino y encuentre en ella algo memorable sobre lo cual reflexionar después de terminar de leerla.*
 
 
 # Resultado obtenido
@@ -295,6 +296,7 @@ Distingue entre los requisitos técnicos, que pueden verificarse objetivamente, 
   </conclusion>
 </story>
 
+
 # Correcciones al prompt inicial
 
 ## Versión 1 (prompt inicial)
@@ -347,8 +349,8 @@ Antes de entregar la respuesta, verifica que:
 
 El criterio principal de éxito será que el lector disfrute la historia, se emocione y experimente algún sentimiento genuino al terminar de leerla.
 
-**Por qué lo cambiamos:** [qué salió mal o qué le faltó a este resultado]
+*Por qué lo cambiamos:*
 
+El problema principal de este prompt inicial es que no era suficientemente específico con ciertos elementos de la historia, entonces el cuento resultó ser muy genérico y poco característico.
 
-
-[Repetimos un bloque "Versión N" por cada iteración que hicimos, hasta llegar a la versión final que reportamos en "Prompt utilizado"]
+Utilizando el primer prompt como base, al segundo prompt le agregué instrucciones mucho más específicas, como un autor particular en cual inspirarse. Le pedí que elaborara más en ciertas dinámicas entre los personajes, tono, y beats de historia. Creo que el segundo prompt resultó no en una historia perfecta, pero sí más característica y memorable que la anterior.

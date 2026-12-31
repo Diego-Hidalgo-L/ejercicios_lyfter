@@ -14,7 +14,8 @@
         "unrelate",
         "ilike",
         "setex",
-        "selectinload"
+        "selectinload",
+        "jugabilidad"
     ],
     "files.exclude": {
         "**/__pycache__": true,
